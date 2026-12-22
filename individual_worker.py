@@ -175,7 +175,7 @@ if __name__ == '__main__':
     args.add_argument('--epochs_train_individual', type=int, required=True, help='number of epochs to train individual')
     args.add_argument('--data', type=str, required=True, help='location of the data corpus')
     args.add_argument('--num_workers', type=int, default=0, help='number of workers for data loading')
-    args.add_argument('--loss_type', type=str, default='tchebycheff', choices=['tchebycheff', 'ws'], help='type of loss function to use for backpropagation')
+    args.add_argument('--loss_type', type=str, default='tchebycheff', choices=['clean', 'adversarial', 'tchebycheff', 'ws'], help='type of loss function to use for backpropagation')
     args.add_argument('--mu', type=float, required=True, help='mu for thchebycheff function')
     args.add_argument('--lambda_1', type=float, default=0.5, help='weight for standard loss in ws scalarization')
     args.add_argument('--lambda_2', type=float, default=0.5, help='weight for adversarial loss in ws scalarization')

@@ -265,6 +265,16 @@ def train_individual(model, flops, params, train_queue, criterion, optimizer, ar
             for n_batch, (inputs, target) in enumerate(train_queue):
                 run_batch_epoch_ws(model, inputs, target, criterion, optimizer, args)
             scheduler.step()
+    elif args.loss_type == 'adversarial':
+        for epoch in range(args.epochs_train_individual):
+            for n_batch, (inputs, target) in enumerate(train_queue):
+                run_batch_epoch_adv(model, inputs, target, criterion, optimizer, args)
+            scheduler.step()
+    elif args.loss_type == 'clean':
+        for epoch in range(args.epochs_train_individual):
+            for n_batch, (inputs, target) in enumerate(train_queue):
+                run_batch_epoch_clean(model, inputs, target, criterion, optimizer, args)
+            scheduler.step()
     else:
         raise ValueError(f"Unsupported loss type: {args.loss_type}")
 
@@ -317,6 +327,24 @@ def run_batch_epoch_adv(model, inputs, target, criterion, optimizer, args):
     std_correct = (std_predicts == target).sum().item()
     adv_correct = (adv_predicts == target).sum().item()
     return std_correct, adv_correct
+
+def run_batch_epoch_clean(model, inputs, target, criterion, optimizer, args):
+    inputs = inputs.to(args.device, non_blocking=True)
+    target = target.to(args.device, non_blocking=True)
+
+    optimizer.zero_grad()
+
+    logits = model(inputs)
+    loss = criterion(logits, target)
+
+    loss.backward()
+
+    nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
+    optimizer.step()
+
+    predicts = logits.argmax(dim=1)
+    correct = (predicts == target).sum().item()
+    return correct, loss.item()
 
 def run_batch_epoch(model, inputs, target, criterion, optimizer, args, model_flops, model_parameters, r2_weights, z_ref_stch, nadir_point, ideal_point):
 
