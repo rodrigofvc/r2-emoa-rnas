@@ -5,6 +5,8 @@ import logging
 import lzma
 import shutil
 import time
+from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 from pymoo.indicators.hv import HV
@@ -47,15 +49,17 @@ def save_archive(archive, archive_path):
     np_archive = np.array(np_archive)
     np.savez_compressed(archive_path, np_archive)
 
-# Create experiment directory structure for searching algorithms
 def create_experiment_dir(algorithm, dataset, seed):
-    base_dir = 'results' + os.sep + algorithm + os.sep + dataset
-    if not os.path.exists(base_dir):
-        os.makedirs(base_dir)
-    exp_dir = base_dir + os.sep + str(time.strftime('%Y-%m-%d_%H-%M-%S_')) + str(seed) + os.sep + 'search' + os.sep
-    if not os.path.exists(exp_dir):
-        os.makedirs(exp_dir)
-    return exp_dir
+    base_dir = Path('results') / algorithm / dataset
+    base_dir.mkdir(parents=True, exist_ok=True)
+    while True:
+        timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S_%f')
+        exp_dir = base_dir / f'{timestamp}_{seed}' / 'search'
+        try:
+            exp_dir.mkdir(parents=True, exist_ok=False)
+            return str(exp_dir) + os.sep
+        except FileExistsError:
+            continue
 
 def store_statisctics(statistics, objective_space):
     statistics['max_f1'] = max(statistics['max_f1'], np.max(objective_space[:, 0]))

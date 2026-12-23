@@ -4,15 +4,35 @@ import subprocess
 import sys
 import time
 import logging
+from pathlib import Path
 
 import numpy as np
 
 from micro_space.micro_encoding import Genotype
 
+def get_worker_logs_dir(args):
+    """Return the private worker directory assigned to one execution."""
+    configured_dir = getattr(args, "worker_logs_dir", None)
+    if configured_dir is not None:
+        logs_dir = Path(configured_dir)
+    else:
+        save_dir = getattr(args, "save_dir", None)
+        logs_dir = Path(save_dir) / "logs" if save_dir else Path("logs")
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    return logs_dir
+
+def get_worker_files(args, prefix, gen, i):
+    logs_dir = get_worker_logs_dir(args)
+    return (
+        logs_dir / f"{prefix}_worker_{gen}_{i}.log",
+        logs_dir / f"{prefix}_result_gen{gen}_ind{i}.json",
+    )
+
 
 def worker_evaluate_individual(gen, i, individual_X, weight_individual, nadir_point, ideal_point, args, return_dict):
-    log_file = "logs" + os.sep + f"worker_{gen}_{i}.log"
-    result_file = "logs" + os.sep + f"result_gen{gen}_ind{i}.json"
+    log_file, result_file = get_worker_files(args, "individual", gen, i)
+    if result_file.exists():
+        result_file.unlink()
 
     if args.algorithm == 'r2-emoa' or args.algorithm == 'random-search':
         file = 'individual_worker.py'
@@ -56,6 +76,7 @@ def worker_evaluate_individual(gen, i, individual_X, weight_individual, nadir_po
         '--nadir_point', np.array2string(nadir_point, separator=',', max_line_width=np.inf),
         '--ideal_point', np.array2string(ideal_point, separator=',', max_line_width=np.inf)
     ]
+    process_args.extend(['--result_file', str(result_file)])
     if args.algorithm == 'r2-emoa-one-shot':
         process_args.append('--supernet_path')
         process_args.append(str(args.save_path_final_model) + os.sep + "super-net.pt")

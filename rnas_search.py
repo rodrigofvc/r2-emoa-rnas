@@ -90,10 +90,6 @@ if __name__ == '__main__':
         datefmt='%H:%M:%S'
     )
 
-    if os.path.exists("logs"):
-        shutil.rmtree("logs")
-    os.makedirs("logs", exist_ok=True)
-
     if args.reload_dir is None:
         results_dir = create_experiment_dir(args.algorithm, args.dataset, args.seed)
     elif args.reload_dir == 'auto-last':
@@ -116,8 +112,11 @@ if __name__ == '__main__':
     else:
         results_dir = args.reload_dir
     print(f'Results dir: {results_dir}' )
+    # TODO: unnecessary to set repeated paths, but keeping for now for backward compatibility
     args.save_path_final_model = results_dir
     args.save_path_final_architect = results_dir
+    args.save_dir = results_dir
+    Path(args.save_dir, "logs").mkdir(parents=True, exist_ok=True)
 
     if args.algorithm == 'r2-emoa-one-shot':
         from r2_emoa_one_shot import r2_emoa_oneshot_nas

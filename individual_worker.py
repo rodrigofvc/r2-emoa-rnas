@@ -4,6 +4,8 @@ import sys
 import os
 
 import logging
+from pathlib import Path
+
 logging.basicConfig(
         level=logging.INFO,
         format='[%(asctime)s] %(levelname)s: %(message)s',
@@ -167,6 +169,7 @@ if __name__ == '__main__':
     args.add_argument('--gen', type=int, required=True, help='generation number')
     args.add_argument('--i', type=int, required=True, help='individual index in the population')
     args.add_argument('--seed', type=int, required=True, help='random seed')
+    args.add_argument('--result_file', type=Path, required=True, help='private result path assigned by the parent execution')
     args.add_argument('--individual_x', type=str, required=True, help='string representation of the individual X')
     args.add_argument('--search_space', type=str, required=True, choices=['continuous', 'discrete'], help='search space to use')
     args.add_argument('--dataset', type=str, required=True, help='dataset to use')
@@ -255,8 +258,8 @@ if __name__ == '__main__':
            "genotype": genotype._asdict()}
     print(f"RESULT:{json.dumps(res)}")
 
-    output_filename = "logs" + os.sep + f"result_gen{args.gen}_ind{args.i}.json"
-    with open(output_filename, 'w') as f:
+    args.result_file.parent.mkdir(parents=True, exist_ok=True)
+    with args.result_file.open('w') as f:
         json.dump(res, f)
     if torch.cuda.is_available():
         torch.cuda.synchronize()
