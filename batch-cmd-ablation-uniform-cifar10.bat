@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 set SEEDS=18906049 15798821 65381509 27293207 27522793
-set LOSS_F=clean adversarial tchebycheff ws
+set LOSS_F=tchebycheff ws clean adversarial
 
 set LOG_DIR=logs_r2_emoa
 
@@ -51,8 +51,7 @@ for %%S in (%SEEDS%) do (
             --r2_weights_dir r2_weights\weights\weights_uniform_n40.json ^
             --initial_population initial\initial_population_40.npy ^
             --proxy_data_dir proxy-data\proxy_train\train_proxy_cifar10_resnet20_2500.npy ^
-            --proxy_eval_dir proxy-data\proxy_eval\eval_proxy_indices_cifar10_192_5000.npy ^
-            1>> "%LOG_FILE%" 2>&1
+            --proxy_eval_dir proxy-data\proxy_eval\eval_proxy_indices_cifar10_192_5000.npy
 
         if !errorlevel! equ 0 (
             echo Seed %%S completed successfully: %date% %time%
